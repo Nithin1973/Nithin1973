@@ -1,0 +1,49 @@
+CREATE TABLE users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  role ENUM('STUDENT', 'ADMIN') NOT NULL DEFAULT 'STUDENT',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE resources (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  resource_type ENUM('NOTES', 'EBOOK', 'VIDEO', 'REFERENCE', 'OTHER') NOT NULL,
+  resource_url VARCHAR(500),
+  created_by BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL,
+  CONSTRAINT fk_resources_user
+    FOREIGN KEY (created_by) REFERENCES users(id)
+      ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE tags (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(80) NOT NULL UNIQUE
+);
+
+CREATE TABLE resource_tags (
+  resource_id BIGINT NOT NULL,
+  tag_id BIGINT NOT NULL,
+  PRIMARY KEY (resource_id, tag_id),
+  CONSTRAINT fk_resource_tags_resource
+    FOREIGN KEY (resource_id) REFERENCES resources(id)
+      ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_resource_tags_tag
+    FOREIGN KEY (tag_id) REFERENCES tags(id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE chatbot_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT,
+  question TEXT NOT NULL,
+  response TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_chatbot_logs_user
+    FOREIGN KEY (user_id) REFERENCES users(id)
+      ON DELETE SET NULL ON UPDATE CASCADE
+);
